@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pakar VARK | Forward Chaining</title>
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* RESET & TEMA VIOLET GELAP (SOLID) */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0b12; /* Dark Violet / Black minimalis */
+            color: #d1d0d5;
+            line-height: 1.6;
+        }
+
+        /* --- LAYOUT SATU HALAMAN PENUH (HERO) --- */
+        .hero-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: #0d0b12;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        /* NAVBAR */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        nav h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            color: #10b981; /* Emerald 500 */
+            letter-spacing: -0.5px;
+        }
+        .badge {
+            border: 1px solid #1e293b;
+            padding: 0.4rem 1rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #34d399;
+            text-transform: uppercase;
+        }
+
+        /* GRID HERO KIRI-KANAN */
+        .hero-layout {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 5rem;
+            align-items: center;
+            margin-top: -50px; /* Menyeimbangkan posisi ke tengah */
+        }
+
+        /* TEKS KIRI */
+        .hero-teks h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: #ffffff;
+        }
+        .hero-teks p {
+            font-size: 1.125rem;
+            max-width: 500px;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-mulai {
+            display: inline-block;
+            background-color: #10b981; /* Green solid */
+            color: #000;
+            padding: 0.8rem 1.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        /* BOX KANAN */
+        .hero-box {
+            background-color: #111827;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            padding: 2.5rem;
+            aspect-ratio: 1.1 / 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .hero-box h3 { color: #fff; margin-bottom: 1.5rem; font-size: 1.5rem; font-family: 'Outfit', sans-serif;}
+        .hero-box ul { list-style: none; }
+        .hero-box li { margin-bottom: 1rem; padding-left: 1.5rem; position: relative; color: #d1d0d5;}
+        .hero-box li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-size: 1.2rem;
+            font-weight: bold;
+            top: -2px;
+        }
+
+        /* --- KUIS PAKAR SECTION (BAWAH) --- */
+        .kuis-section {
+            background-color: #07060a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 0;
+        }
+        .kuis-wrapper { max-width: 700px; margin: 0 auto; padding: 2rem; width: 100%; }
+        
+        .kuis-box {
+            background-color: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 2.5rem;
+        }
+        
+        .section-title { 
+            text-align: center; color: #88819e; margin-bottom: 2rem; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase; font-weight: 600;
+        }
+
+        /* STYLE PERTANYAAN */
+        .question {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #2a2536;
+        }
+        .question:last-of-type {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .question p {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+        }
+        .question label {
+            display: block;
+            background: #0d0b12;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            border: 1px solid #332d41;
+            transition: background 0.2s;
+        }
+        .question label:hover {
+            background: #231c31;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+            accent-color: #10b981;
+            transform: scale(1.2);
+        }
+
+        .btn-hitung {
+            width: 100%; padding: 1.2rem; background-color: #10b981; color: #000; border: none; border-radius: 8px; font-weight: 600; font-size: 1.05rem; cursor: pointer; margin-top: 1rem;
+        }
+
+        /* HASIL DIAGNOSA */
+        #pakar-result { 
+            display: none; margin-top: 2rem; background-color: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 2rem; 
+        }
+        .skor-box { margin-bottom: 1rem; font-size: 1.1rem; color: #88819e;}
+        .hasil-status { font-size: 1.8rem; font-weight: bold; margin-bottom: 1rem; color: #34d399; font-family: 'Outfit', sans-serif;}
+        .ket-teks { background: #0d0b12; padding: 1.5rem; border-radius: 8px; font-size: 1rem; border: 1px solid #332d41; line-height: 1.7;}
+        
+        .btn-reset { width: 100%; background: none; border: none; color: #88819e; text-decoration: underline; cursor: pointer; margin-top: 1.5rem; font-family: 'Inter', sans-serif; padding: 1rem;}
+
+        @media (max-width: 768px) {
+            .hero-layout { grid-template-columns: 1fr; gap: 3rem; margin-top: 0; }
+            .hero-teks h1 { font-size: 2.5rem; }
+            .hero-box { aspect-ratio: auto; min-height: 350px; }
+            .hero-section { height: auto; min-height: 100vh; padding-top: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO BAGIAN FULL 1 HALAMAN -->
+<div class="hero-section">
+    <nav>
+        <h2>VARK.Diagnosa</h2>
+        <span class="badge">Sistem Pakar - Shift C</span>
+    </nav>
+
+    <div class="container hero-layout">
+        <!-- Kiri -->
+        <div class="hero-teks">
+            <h1>Sistem Pakar<br>Gaya Belajar.</h1>
+            <p>Aplikasi kecerdasan buatan untuk mengidentifikasi pola penyerapan informasi mahasiswa menggunakan model psikologi VARK dan inferensi Forward Chaining.</p>
+            <a href="#kuis" class="btn-mulai">Mulai Diagnosis Belajar ↓</a>
+        </div>
+        
+        <!-- Kanan -->
+        <div class="hero-box">
+            <h3>Mekanisme Sistem Pakar</h3>
+            <ul>
+                <li><strong>Basis Pengetahuan (VARK):</strong> Mengelompokkan karakter ke dalam 4 dimensi: Visual, Auditory, Read/Write, dan Kinesthetic.</li>
+                <li><strong>Pengumpulan Gejala (Input):</strong> Menyarikan preferensi alami pengguna lewat 5 simulasi situasi pembelajaran nyata.</li>
+                <li><strong>Inferensi Forward Chaining:</strong> Menghitung kumulasi kecocokan dan memberikan putusan spesifik serta rekomendasi metode studi otak.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- BAGIAN KUIS DIAGNOSA DI BAWAHNYA -->
+<div class="kuis-section" id="kuis">
+    <div class="kuis-wrapper">
+        <p class="section-title">Mesin Inferensi Gaya Belajar</p>
+        
+        <div class="kuis-box">
+            <form id="kuis-pakar">
+                <div class="question">
+                    <p>1. Jika Anda belajar untuk ujian sulit, teknik apa yang paling ampuh di pikiran Anda?</p>
+                    <label><input type="radio" name="q1" value="Visual"> Mengingat peta konsep (Mind Map), gambar, dan warna-warni.</label>
+                    <label><input type="radio" name="q1" value="Auditory"> Mengingat kembali diskusi grup atau apa yang dosen katakan.</label>
+                    <label><input type="radio" name="q1" value="ReadWrite"> Merangkum teks dari buku PDF menjadi poin-poin catatan.</label>
+                    <label><input type="radio" name="q1" value="Kinesthetic"> Menghafal sambil berjalan mondar-mandir atau mengingat praktikum.</label>
+                </div>
+
+                <div class="question">
+                    <p>2. Saat dihadapkan pada perakitan barang rumit (seperti lemari), Anda biasanya:</p>
+                    <label><input type="radio" name="q2" value="Visual"> Mengamati gambar hasil akhir dan bentuk baut-bautnya.</label>
+                    <label><input type="radio" name="q2" value="Auditory"> Meminta bantuan orang sambil diinstruksikan lewat lisan.</label>
+                    <label><input type="radio" name="q2" value="ReadWrite"> Membaca manual petunjuk buku dari halaman 1 sampai selesai.</label>
+                    <label><input type="radio" name="q2" value="Kinesthetic"> Mengabaikan teks, langsung membongkar dan mengotak-atik sendiri.</label>
+                </div>
+
+                <div class="question">
+                    <p>3. Di kelas perkuliahan teori, Anda menjadi stres dan terganggu apabila:</p>
+                    <label><input type="radio" name="q3" value="Visual"> Tampilan slide PPT dosen acak-acakan atau format tak rapi.</label>
+                    <label><input type="radio" name="q3" value="Auditory"> Suara mahasiswa di belakang berisik sehingga suara dosen tertutup.</label>
+                    <label><input type="radio" name="q3" value="ReadWrite"> Dosen terlalu banyak bercerita bebas tapi jarang menulis/memberi teks materi.</label>
+                    <label><input type="radio" name="q3" value="Kinesthetic"> Diwajibkan duduk diam mendengarkan lebih dari 100 menit.</label>
+                </div>
+
+                <div class="question">
+                    <p>4. Jika Anda mengingat pengalaman liburan tahun lalu, yang paling tersimpan di memori adalah:</p>
+                    <label><input type="radio" name="q4" value="Visual"> Gambaran visual keindahan laut, gunung, dan estetika resort.</label>
+                    <label><input type="radio" name="q4" value="Auditory"> Suasana debur ombak, obrolan tawa teman, dan musik cafe.</label>
+                    <label><input type="radio" name="q4" value="ReadWrite"> Jadwal itinerary yang dijalankan serta nama-nama tempat wisata.</label>
+                    <label><input type="radio" name="q4" value="Kinesthetic"> Sensasi tubuh letih saat hiking, dinginnya angin pantai, atau wahana fisik ekstrem.</label>
+                </div>
+
+                <div class="question">
+                    <p>5. Metode hiburan saat otak Anda jenuh setelah 3 jam koding:</p>
+                    <label><input type="radio" name="q5" value="Visual"> Scroll FYP video secara visual atau melihat ilustrasi.</label>
+                    <label><input type="radio" name="q5" value="Auditory"> Tiduran sambil memejamkan mata menghayati lagu via headset.</label>
+                    <label><input type="radio" name="q5" value="ReadWrite"> Membaca cerita/informasi forum di media cetak layar.</label>
+                    <label><input type="radio" name="q5" value="Kinesthetic"> Segera bangkit meregangkan pinggang, jalan-jalan cari makanan/minuman.</label>
+                </div>
+
+                <button type="button" class="btn-hitung" onclick="diagnosaPakar()">Simpulkan dengan AI</button>
+            </form>
+        </div>
+
+        <!-- HASIL DIAGNOSA -->
+        <div id="pakar-result">
+            <div class="skor-box">Diagnosa Mesin Inferensi:</div>
+            <div class="hasil-status" id="pakar-tipe">TIPE BELAJAR</div>
+            <div class="ket-teks" id="pakar-saran">Saran...</div>
+            
+            <button class="btn-reset" onclick="resetPakar()">Tarik Kesimpulan Ulang (Reset)</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPT LOGIKA SISTEM PAKAR -->
+<script src="pakar.js"></script>
+
+</body>
+</html>
